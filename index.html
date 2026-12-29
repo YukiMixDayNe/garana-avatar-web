@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11131b">
+<title>Garana Avatar Changer</title>
+<style>
+:root{color-scheme:dark;--bg:#10121a;--panel:#191d29;--line:#2a3040;--muted:#9ba4b8;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29213e 0%,#10121a 55%);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#f5f6fb;min-height:100vh;padding:24px 15px 40px}
+main{max-width:520px;margin:auto}.top{display:flex;align-items:center;gap:12px;margin:8px 0 28px}.logo{width:54px;height:54px;border-radius:17px;object-fit:cover;border:1px solid #44445a}.brand{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:3px}.pill{margin-left:auto;border:1px solid #365a4c;color:#8be0b2;background:#163126;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:700}
+h1{font-size:25px;margin:0 0 7px;letter-spacing:-.5px}.lead{color:var(--muted);line-height:1.5;margin:0 0 20px}
+.card{background:linear-gradient(145deg,#1b2030,#171a25);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 36px #0002}
+.drop{border:1.5px dashed #555a72;border-radius:17px;min-height:210px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;overflow:hidden;background:#121622}
+.drop img{width:100%;height:240px;object-fit:contain;border-radius:12px;display:none}.drop .empty{display:grid;gap:8px;justify-items:center;color:var(--muted)}.symbol{font-size:34px;color:#c4b5fd}
+button,.filebtn{border:0;border-radius:13px;background:var(--accent);color:#171321;font-weight:800;padding:14px 17px;font-size:14px;cursor:pointer;display:inline-block;text-align:center}
+.filebtn{margin-top:14px;width:100%}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.secondary{background:#2a3040;color:#f4f5fa}
+input[type=file]{display:none}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 2px 0}.status{border-radius:13px;padding:12px;background:#272239;color:#d9ccff;font-size:13px;line-height:1.5;margin-top:14px}.section-title{font-weight:750;margin-bottom:12px}.tag{display:inline-block;font-size:11px;padding:5px 8px;border-radius:8px;background:#2a3040;color:#c6cde0;margin-right:5px}
+footer{text-align:center;color:#737d92;font-size:11px;margin:24px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <img class="logo" src="logo.jpg" alt="Logo Garana">
+    <div><div class="brand">Garana Avatar Changer</div><div class="sub">ONLINE · WEB EDITION</div></div>
+    <span class="pill">PREVIEW</span>
+  </header>
+  <h1>Đổi ảnh đại diện</h1>
+  <p class="lead">Chuẩn bị ảnh đại diện vuông, rõ nét và đúng kích thước ngay trên điện thoại.</p>
+  <section class="card">
+    <div class="section-title">1. Chọn ảnh của bạn</div>
+    <div class="drop" id="drop">
+      <div class="empty" id="empty"><div class="symbol">＋</div><b>Chưa chọn ảnh</b><span>Chạm nút bên dưới để chọn ảnh từ máy</span></div>
+      <img id="preview" alt="Xem trước ảnh đã chọn">
+    </div>
+    <label class="filebtn" for="file">Chọn ảnh từ điện thoại</label>
+    <input id="file" type="file" accept="image/*">
+    <p class="hint">Hỗ trợ JPG, PNG và WEBP. Ảnh được xử lý ngay trên thiết bị; trang này không tải ảnh của bạn lên máy chủ.</p>
+  </section>
+  <section class="card">
+    <div class="section-title">2. Xuất ảnh avatar</div>
+    <div><span class="tag">512 × 512 px</span><span class="tag">PNG</span><span class="tag">1:1</span></div>
+    <div class="actions">
+      <button id="download" disabled>Tải PNG 512</button>
+      <button id="reset" class="secondary" disabled>Chọn ảnh khác</button>
+    </div>
+    <div class="status" id="status">Hãy chọn một ảnh để bắt đầu.</div>
+  </section>
+  <section class="card">
+    <div class="section-title">3. Kết nối Garena</div>
+    <p class="hint">Chức năng đăng nhập và thay avatar trực tiếp chưa được bật. Cần hoàn thiện backend và xác minh quy trình xác thực Garena trước khi triển khai công khai. Không nhập mật khẩu Garena vào phiên bản xem trước này.</p>
+  </section>
+  <footer>Garana Avatar Changer · Web Preview 1.0</footer>
+</main>
+<script>
+const fileInput=document.getElementById('file'), preview=document.getElementById('preview'), empty=document.getElementById('empty');
+const download=document.getElementById('download'), reset=document.getElementById('reset'), statusBox=document.getElementById('status');
+let currentImage=null, objectUrl=null;
+fileInput.addEventListener('change',()=>{
+ const f=fileInput.files&&fileInput.files[0]; if(!f)return;
+ if(!f.type.startsWith('image/')){statusBox.textContent='Tệp này không phải ảnh. Vui lòng chọn JPG, PNG hoặc WEBP.';return;}
+ if(objectUrl)URL.revokeObjectURL(objectUrl);
+ objectUrl=URL.createObjectURL(f);
+ const img=new Image();
+ img.onload=()=>{currentImage=img;preview.src=objectUrl;preview.style.display='block';empty.style.display='none';download.disabled=false;reset.disabled=false;statusBox.textContent=`Đã chọn ảnh ${img.naturalWidth} × ${img.naturalHeight}. Nhấn “Tải PNG 512” để xuất ảnh vuông.`;};
+ img.onerror=()=>{statusBox.textContent='Không thể đọc ảnh này. Hãy thử một tệp ảnh khác.';};
+ img.src=objectUrl;
+});
+download.addEventListener('click',()=>{
+ if(!currentImage)return;
+ const side=Math.min(currentImage.naturalWidth,currentImage.naturalHeight);
+ const sx=(currentImage.naturalWidth-side)/2, sy=(currentImage.naturalHeight-side)/2;
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(currentImage,sx,sy,side,side,0,0,512,512);
+ canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='garena-avatar-512.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);statusBox.textContent='Đã tạo ảnh PNG 512 × 512 và bắt đầu tải xuống.';},'image/png');
+});
+reset.addEventListener('click',()=>{fileInput.value='';currentImage=null;preview.removeAttribute('src');preview.style.display='none';empty.style.display='grid';download.disabled=true;reset.disabled=true;statusBox.textContent='Hãy chọn một ảnh để bắt đầu.';});
+</script>
+</body>
+</html>
